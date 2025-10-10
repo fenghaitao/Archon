@@ -1,6 +1,16 @@
 # Agents Service - Lightweight Pydantic AI agents
 FROM python:3.12-slim
 
+# Accept proxy build arguments
+ARG http_proxy
+ARG https_proxy
+ARG no_proxy
+
+# Set proxy environment variables
+ENV http_proxy=${http_proxy}
+ENV https_proxy=${https_proxy}
+ENV no_proxy=${no_proxy}
+
 WORKDIR /app
 
 # Install uv
@@ -10,6 +20,8 @@ RUN pip install --no-cache-dir uv
 COPY pyproject.toml .
 
 # Install only agents dependencies using uv
+# Set UV timeout to 600 seconds (10 minutes) for large packages
+ENV UV_HTTP_TIMEOUT=600
 RUN uv pip install --system --group agents
 
 # Copy agents code - no dependencies on server code

@@ -14,6 +14,9 @@ services:
       args:
         BUILDKIT_INLINE_CACHE: 1
         ARCHON_SERVER_PORT: ${ARCHON_SERVER_PORT:-8181}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-localhost,127.0.0.1,host.docker.internal,172.18.0.0/12}
     container_name: archon-server
     ports:
       - "${ARCHON_SERVER_PORT:-8181}:${ARCHON_SERVER_PORT:-8181}"
@@ -29,6 +32,9 @@ services:
       - ARCHON_AGENTS_PORT=${ARCHON_AGENTS_PORT:-8052}
       - AGENTS_ENABLED=${AGENTS_ENABLED:-false}
       - ARCHON_HOST=${HOST:-localhost}
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - no_proxy=localhost,127.0.0.1,host.docker.internal,172.18.0.0/12,archon-server,archon-mcp,archon-agents,archon-ui,${no_proxy:-}
     networks:
       - app-network
     volumes:
@@ -71,6 +77,9 @@ services:
       args:
         BUILDKIT_INLINE_CACHE: 1
         ARCHON_MCP_PORT: ${ARCHON_MCP_PORT:-8051}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-localhost,127.0.0.1,host.docker.internal,172.18.0.0/12}
     container_name: archon-mcp
     ports:
       - "${ARCHON_MCP_PORT:-8051}:${ARCHON_MCP_PORT:-8051}"
@@ -88,6 +97,9 @@ services:
       - ARCHON_MCP_PORT=${ARCHON_MCP_PORT:-8051}
       - ARCHON_SERVER_PORT=${ARCHON_SERVER_PORT:-8181}
       - ARCHON_AGENTS_PORT=${ARCHON_AGENTS_PORT:-8052}
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - no_proxy=localhost,127.0.0.1,host.docker.internal,172.18.0.0/12,archon-server,archon-mcp,archon-agents,archon-ui,${no_proxy:-}
     networks:
       - app-network
     depends_on:
@@ -119,6 +131,9 @@ services:
       args:
         BUILDKIT_INLINE_CACHE: 1
         ARCHON_AGENTS_PORT: ${ARCHON_AGENTS_PORT:-8052}
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-localhost,127.0.0.1,host.docker.internal,172.18.0.0/12}
     container_name: archon-agents
     ports:
       - "${ARCHON_AGENTS_PORT:-8052}:${ARCHON_AGENTS_PORT:-8052}"
@@ -148,7 +163,12 @@ services:
 
   # Frontend
   archon-frontend:
-    build: ./archon-ui-main
+    build:
+      context: ./archon-ui-main
+      args:
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+        no_proxy: ${no_proxy:-localhost,127.0.0.1,host.docker.internal,172.18.0.0/12}
     container_name: archon-ui
     ports:
       - "${ARCHON_UI_PORT:-3737}:3737"

@@ -1,6 +1,16 @@
 # Simple Vite dev server setup
 FROM node:18-alpine
 
+# Accept proxy build arguments
+ARG http_proxy
+ARG https_proxy
+ARG no_proxy
+
+# Set proxy environment variables
+ENV http_proxy=${http_proxy}
+ENV https_proxy=${https_proxy}
+ENV no_proxy=${no_proxy}
+
 WORKDIR /app
 
 # Install system dependencies needed for some npm packages
